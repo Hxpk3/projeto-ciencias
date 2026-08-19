@@ -6,53 +6,23 @@
     <title>Ciência Delas - Missão Robótica</title>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
-        body {
-            background-color: #121214; color: #fff;
-            display: flex; justify-content: center; align-items: center;
-            min-height: 100vh; padding: 20px;
-        }
-        #app {
-            width: 100%; max-width: 700px;
-            background-color: #202024; border-radius: 12px;
-            box-shadow: 0 10px 30px rgba(0,229,255,0.1);
-            overflow: hidden; padding: 30px; text-align: center;
-            border: 2px solid #323238;
-        }
+        body { background-color: #121214; color: #fff; display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 20px; }
+        #app { width: 100%; max-width: 750px; background-color: #202024; border-radius: 12px; box-shadow: 0 10px 30px rgba(0,229,255,0.1); overflow: hidden; padding: 30px; border: 2px solid #323238; }
         .tela { display: none; animation: fadeIn 0.5s ease-in; }
         .tela.ativa { display: block; }
-        
-        .cyber-titulo { color: #00e5ff; margin-bottom: 10px; font-size: 2.5rem; text-shadow: 0 0 10px rgba(0,229,255,0.4); }
-        .sub-titulo { color: #a8a8b3; margin-bottom: 30px; font-size: 1.1rem; }
-        
-        .caixa-dialogo {
-            background-color: #18181b; padding: 25px;
-            border-radius: 8px; border: 2px solid #00e5ff;
-            transition: border-color 0.3s;
-        }
-        #nome-personagem {
-            font-weight: bold; font-size: 1.2rem;
-            margin-bottom: 15px; color: #00e5ff; text-align: left;
-        }
-        #texto-dialogo {
-            font-size: 1.1rem; line-height: 1.6;
-            margin-bottom: 30px; text-align: left; color: #e1e1e6;
-        }
-        #opcoes-container { display: flex; flex-direction: column; gap: 12px; }
-        
-        button {
-            background-color: #323238; color: white;
-            border: 1px solid #4d4d57; padding: 15px 20px;
-            border-radius: 6px; font-size: 1rem;
-            cursor: pointer; transition: all 0.2s;
-            text-align: left;
-        }
+        .cyber-titulo { color: #00e5ff; margin-bottom: 10px; font-size: 2.2rem; text-shadow: 0 0 10px rgba(0,229,255,0.4); text-align: center; }
+        .sub-titulo { color: #a8a8b3; margin-bottom: 30px; font-size: 1.1rem; text-align: center; }
+        .caixa-dialogo { background-color: #18181b; padding: 25px; border-radius: 8px; border: 2px solid #00e5ff; transition: border-color 0.3s; }
+        #nome-personagem { font-weight: bold; font-size: 1.2rem; margin-bottom: 15px; color: #00e5ff; text-align: left; }
+        #texto-dialogo { font-size: 1.1rem; line-height: 1.6; margin-bottom: 30px; text-align: left; color: #e1e1e6; }
+        #opcoes-container { display: flex; flex-direction: column; gap: 10px; }
+        button { background-color: #323238; color: white; border: 1px solid #4d4d57; padding: 12px 18px; border-radius: 6px; font-size: 1rem; cursor: pointer; transition: all 0.2s; text-align: left; }
         button:hover { background-color: #4d4d57; border-color: #00e5ff; transform: translateX(5px); }
-        .btn-principal {
-            background-color: #00e5ff; color: #121214; font-weight: bold;
-            border: none; text-align: center; font-size: 1.2rem;
-        }
+        .btn-principal { background-color: #00e5ff; color: #121214; font-weight: bold; border: none; text-align: center; font-size: 1.2rem; }
         .btn-principal:hover { background-color: #00b3cc; transform: scale(1.02); }
-
+        .resultado-texto { font-size: 1.5rem; text-align: center; font-weight: bold; margin-bottom: 20px; }
+        .aprovado { color: #00ff88; }
+        .reprovado { color: #ff3366; }
         @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
     </style>
 </head>
@@ -62,7 +32,7 @@
         <div id="tela-inicial" class="tela ativa">
             <h1 class="cyber-titulo">Projeto Ciência Delas</h1>
             <p class="sub-titulo">Conheça as mulheres que revolucionaram a Robótica e a Inteligência Artificial!</p>
-            <button class="btn-principal" onclick="iniciarProjeto()">Começar a Pesquisa</button>
+            <button class="btn-principal" onclick="iniciarProjeto()">Iniciar Simulação</button>
         </div>
 
         <div id="tela-dialogo" class="tela">
@@ -82,197 +52,51 @@
         const opcoesContainer = document.getElementById('opcoes-container');
         const caixaUi = document.getElementById('caixa-ui');
 
+        let scoreAtual = 0;
+
         const historia = [
             {
-                id: 1,
-                personagem: "Laboratório Central",
-                cor: "#00e5ff",
-                texto: "Para montar o projeto de ciências, precisamos entrevistar três grandes cientistas. Com quem você quer conversar primeiro?",
+                id: 1, personagem: "Laboratório Central", cor: "#00e5ff",
+                texto: "Escolha uma cientista para estudar. Leia a história com atenção e depois enfrente o Quiz de 5 perguntas. Você precisa de mais de 60% para ser aprovado em cada módulo!",
                 opcoes: [
-                    { texto: "Dra. Ayanna Howard (Robótica Assistiva)", proximoId: 10 },
-                    { texto: "Dra. Cynthia Breazeal (Robótica Social)", proximoId: 20 },
-                    { texto: "Dra. Fei-Fei Li (Visão Computacional e IA)", proximoId: 30 },
-                    { texto: "Finalizar o Projeto e Entregar!", proximoId: 100 }
+                    { texto: "Módulo 1: Dra. Ayanna Howard", proximoId: 10 },
+                    { texto: "Módulo 2: Dra. Cynthia Breazeal", proximoId: 20 },
+                    { texto: "Módulo 3: Dra. Fei-Fei Li", proximoId: 30 }
                 ]
             },
 
-            // --- NÓS DA AYANNA HOWARD ---
-            {
-                id: 10, personagem: "Dra. Ayanna Howard", cor: "#e02041",
-                texto: "Olá! Sou a Ayanna. É um prazer ajudar no trabalho de vocês! O que gostariam de saber primeiro?",
-                opcoes: [
-                    { texto: "Me conte sobre a sua história.", proximoId: 11 },
-                    { texto: "Como funcionam os robôs que você cria?", proximoId: 12 }
-                ]
-            },
-            {
-                id: 11, personagem: "Dra. Ayanna Howard", cor: "#e02041",
-                texto: "Quando eu era criança, meu sonho era criar robôs biônicos! Estudei engenharia e fui trabalhar na NASA. Lá, eu ajudei a criar robôs exploradores para Marte! Depois, decidi usar o que aprendi para ajudar pessoas na Terra.",
-                opcoes: [
-                    { texto: "Que incrível! E sobre a sua tecnologia atual?", proximoId: 13 },
-                    { texto: "Entendi! Quero fazer o Quiz agora.", proximoId: 14 }
-                ]
-            },
-            {
-                id: 12, personagem: "Dra. Ayanna Howard", cor: "#e02041",
-                texto: "Eu inventei robôs assistivos. Eles usam inteligência artificial para interagir e brincar com crianças com necessidades especiais, guiando a criança durante fisioterapias e transformando os exercícios em brincadeira!",
-                opcoes: [
-                    { texto: "Muito legal! Como foi a sua história antes disso?", proximoId: 15 },
-                    { texto: "Entendi! Quero fazer o Quiz agora.", proximoId: 14 }
-                ]
-            },
-            {
-                id: 13, personagem: "Dra. Ayanna Howard", cor: "#e02041",
-                texto: "Atualmente, invento robôs assistivos. Eles usam inteligência artificial para interagir com crianças com necessidades especiais, transformando a fisioterapia em uma grande brincadeira!",
-                opcoes: [
-                    { texto: "Tudo anotado! Vamos para o Quiz.", proximoId: 14 }
-                ]
-            },
-            {
-                id: 15, personagem: "Dra. Ayanna Howard", cor: "#e02041",
-                texto: "Minha história começou na NASA! Ajudei a criar robôs que foram para Marte antes de focar em tecnologias para ajudar as pessoas aqui na Terra.",
-                opcoes: [
-                    { texto: "Tudo anotado! Vamos para o Quiz.", proximoId: 14 }
-                ]
-            },
-            // QUIZ AYANNA
-            {
-                id: 14, personagem: "Quiz: Dra. Ayanna", cor: "#e02041",
-                texto: "Vamos ver se você prestou atenção: Qual foi o lugar famoso onde eu trabalhei ajudando a criar robôs para o espaço?",
-                opcoes: [
-                    { texto: "A) Laboratório Kismet", proximoId: 16 },
-                    { texto: "B) NASA", proximoId: 17 }
-                ]
-            },
-            {
-                id: 16, personagem: "Quiz: Dra. Ayanna", cor: "#e02041",
-                texto: "Ops, resposta errada! Tente novamente.",
-                opcoes: [ { texto: "Tentar de novo", proximoId: 14 } ]
-            },
-            {
-                id: 17, personagem: "Quiz: Dra. Ayanna", cor: "#e02041",
-                texto: "Exatamente! Resposta correta. Parabéns!",
-                opcoes: [ { texto: "Voltar ao Laboratório Central", proximoId: 1 } ]
-            },
+            // --- AYANNA HOWARD (INFO & QUIZ) ---
+            { id: 10, personagem: "Dra. Ayanna Howard", cor: "#e02041", texto: "Olá! Minha inspiração começou assistindo à série 'A Mulher Biônica' na TV. Eu queria construir partes do corpo robotizadas! Estudei engenharia e fui contratada pela NASA. Lá, trabalhei no desenvolvimento dos 'Rovers', robôs exploradores enviados a Marte.", opcoes: [{ texto: "Continuar a história...", proximoId: 11 }] },
+            { id: 11, personagem: "Dra. Ayanna Howard", cor: "#e02041", texto: "Depois da NASA, foquei em ajudar pessoas na Terra. Criei robôs assistivos com Inteligência Artificial para crianças com necessidades especiais. A IA nesses robôs é vital porque ela se adapta aos movimentos da criança durante a fisioterapia. Para levar isso a mais pessoas, fundei a empresa 'Zyrobotics', criando jogos educativos e robôs inclusivos.", opcoes: [{ texto: "Estou pronto para o Quiz!", acao: "iniciarQuiz", proximoId: 101 }] },
+            
+            { id: 101, personagem: "Quiz 1/5: Ayanna (Fácil)", cor: "#e02041", texto: "Onde a Dra. Ayanna trabalhou criando robôs exploradores para Marte?", opcoes: [ { texto: "A) No hospital", proximoId: 102 }, { texto: "B) Na NASA", correta: true, proximoId: 102 }, { texto: "C) Na escola", proximoId: 102 }, { texto: "D) No MIT", proximoId: 102 } ] },
+            { id: 102, personagem: "Quiz 2/5: Ayanna (Fácil)", cor: "#e02041", texto: "Qual é o principal público dos robôs assistivos que ela desenvolve?", opcoes: [ { texto: "A) Crianças com necessidades especiais", correta: true, proximoId: 103 }, { texto: "B) Astronautas", proximoId: 103 }, { texto: "C) Idosos sozinhos", proximoId: 103 }, { texto: "D) Operários de fábricas", proximoId: 103 } ] },
+            { id: 103, personagem: "Quiz 3/5: Ayanna (Intermediária)", cor: "#e02041", texto: "Qual série de TV inspirou o sonho de infância da cientista?", opcoes: [ { texto: "A) Star Wars", proximoId: 104 }, { texto: "B) Exterminador do Futuro", proximoId: 104 }, { texto: "C) A Mulher Biônica", correta: true, proximoId: 104 }, { texto: "D) Perdidos no Espaço", proximoId: 104 } ] },
+            { id: 104, personagem: "Quiz 4/5: Ayanna (Intermediária)", cor: "#e02041", texto: "Qual é o nome da empresa fundada por ela para criar jogos inclusivos?", opcoes: [ { texto: "A) RoboKids", proximoId: 105 }, { texto: "B) Zyrobotics", correta: true, proximoId: 105 }, { texto: "C) BionicPlay", proximoId: 105 }, { texto: "D) SpaceToys", proximoId: 105 } ] },
+            { id: 105, personagem: "Quiz 5/5: Ayanna (Difícil)", cor: "#e02041", texto: "Por que a Inteligência Artificial é essencial na fisioterapia feita por seus robôs?", opcoes: [ { texto: "A) Para substituir o médico completamente", proximoId: 106 }, { texto: "B) Para o robô conseguir conversar sobre filmes", proximoId: 106 }, { texto: "C) Para carregar pesos pela criança", proximoId: 106 }, { texto: "D) Porque se adapta e entende os movimentos da criança", correta: true, proximoId: 106 } ] },
+            { id: 106, personagem: "Resultado: Dra. Ayanna", cor: "#e02041", isQuizEnd: true, opcoes: [{ texto: "Voltar ao Laboratório", proximoId: 1 }] },
 
-            // --- NÓS DA CYNTHIA BREAZEAL ---
-            {
-                id: 20, personagem: "Dra. Cynthia Breazeal", cor: "#ff9900",
-                texto: "Oi, meninas! Sou a Cynthia. Prontas para falar sobre robôs amigáveis?",
-                opcoes: [
-                    { texto: "Como foi o começo da sua carreira?", proximoId: 21 },
-                    { texto: "O que é essa 'Robótica Social'?", proximoId: 22 }
-                ]
-            },
-            {
-                id: 21, personagem: "Dra. Cynthia Breazeal", cor: "#ff9900",
-                texto: "Tudo começou vendo Star Wars! Fui estudar no MIT e criei o 'Kismet', um dos primeiros robôs do mundo capaz de fazer expressões faciais e responder às emoções humanas.",
-                opcoes: [
-                    { texto: "E como isso virou a 'Robótica Social'?", proximoId: 23 },
-                    { texto: "Gostei! Vamos para o Quiz.", proximoId: 24 }
-                ]
-            },
-            {
-                id: 22, personagem: "Dra. Cynthia Breazeal", cor: "#ff9900",
-                texto: "A Robótica Social serve para criar robôs que convivam conosco como companheiros. Eles aprendem a sorrir e a ser gentis, ajudando na educação e fazendo companhia.",
-                opcoes: [
-                    { texto: "E qual foi a sua primeira criação famosa?", proximoId: 25 },
-                    { texto: "Gostei! Vamos para o Quiz.", proximoId: 24 }
-                ]
-            },
-            {
-                id: 23, personagem: "Dra. Cynthia Breazeal", cor: "#ff9900",
-                texto: "Essa invenção deu origem à Robótica Social! Criamos robôs companheiros que não substituem humanos, mas nos ajudam nas escolas e fazem companhia no dia a dia.",
-                opcoes: [ { texto: "Anotado! Quero fazer o Quiz.", proximoId: 24 } ]
-            },
-            {
-                id: 25, personagem: "Dra. Cynthia Breazeal", cor: "#ff9900",
-                texto: "Foi no MIT, onde criei o 'Kismet', o primeiro robô a fazer expressões faciais baseadas nas emoções humanas!",
-                opcoes: [ { texto: "Anotado! Quero fazer o Quiz.", proximoId: 24 } ]
-            },
-            // QUIZ CYNTHIA
-            {
-                id: 24, personagem: "Quiz: Dra. Cynthia", cor: "#ff9900",
-                texto: "Desafio rápido: Qual era o nome do robô que eu criei que conseguia fazer expressões faciais?",
-                opcoes: [
-                    { texto: "A) Kismet", proximoId: 27 },
-                    { texto: "B) Rover", proximoId: 26 }
-                ]
-            },
-            {
-                id: 26, personagem: "Quiz: Dra. Cynthia", cor: "#ff9900",
-                texto: "Ainda não! Esse era o robô de Marte. Tente de novo!",
-                opcoes: [ { texto: "Tentar de novo", proximoId: 24 } ]
-            },
-            {
-                id: 27, personagem: "Quiz: Dra. Cynthia", cor: "#ff9900",
-                texto: "Correto! Você acertou na mosca.",
-                opcoes: [ { texto: "Voltar ao Laboratório Central", proximoId: 1 } ]
-            },
+            // --- CYNTHIA BREAZEAL (INFO & QUIZ) ---
+            { id: 20, personagem: "Dra. Cynthia Breazeal", cor: "#ff9900", texto: "Minha grande inspiração para a robótica foi o filme Star Wars, especialmente os robôs como R2-D2. Fui estudar no laboratório do MIT e criei o 'Kismet', o primeiro robô capaz de fazer expressões faciais baseadas em emoções humanas! Foi aí que inventamos a Robótica Social.", opcoes: [{ texto: "Continuar a história...", proximoId: 21 }] },
+            { id: 21, personagem: "Dra. Cynthia Breazeal", cor: "#ff9900", texto: "O objetivo da Robótica Social não é usar robôs como ferramentas pesadas, mas sim focar em companhia e empatia. Descobrimos nas pesquisas que nós, humanos, tratamos robôs expressivos como seres sociais. Mais tarde, criei o 'Jibo', um robô projetado especificamente para ser um assistente familiar dentro de casa, interagindo de forma gentil.", opcoes: [{ texto: "Estou pronto para o Quiz!", acao: "iniciarQuiz", proximoId: 201 }] },
 
-            // --- NÓS DA FEI-FEI LI ---
-            {
-                id: 30, personagem: "Dra. Fei-Fei Li", cor: "#9933ff",
-                texto: "Bem-vindas! Sou a Fei-Fei Li. Acredito que a Inteligência Artificial é uma ferramenta poderosa para mudar o mundo.",
-                opcoes: [
-                    { texto: "Qual é a sua história de vida?", proximoId: 31 },
-                    { texto: "Como você ensinou os computadores a enxergarem?", proximoId: 32 }
-                ]
-            },
-            {
-                id: 31, personagem: "Dra. Fei-Fei Li", cor: "#9933ff",
-                texto: "Nasci na China e me mudei para os EUA aos 16 anos. Trabalhei limpando casas e no restaurante da minha família para ajudar nas contas enquanto estudava física e computação.",
-                opcoes: [
-                    { texto: "Que inspirador! E qual foi sua grande invenção?", proximoId: 33 },
-                    { texto: "Incrível! Quero fazer o Quiz.", proximoId: 34 }
-                ]
-            },
-            {
-                id: 32, personagem: "Dra. Fei-Fei Li", cor: "#9933ff",
-                texto: "Criei o 'ImageNet', um banco de dados gigante com milhões de fotos. Ele serviu para treinar a Inteligência Artificial a reconhecer objetos (como diferenciar um gato de um cachorro), revolucionando a tecnologia!",
-                opcoes: [
-                    { texto: "Muito inteligente! E como foi sua vida antes disso?", proximoId: 35 },
-                    { texto: "Incrível! Quero fazer o Quiz.", proximoId: 34 }
-                ]
-            },
-            {
-                id: 33, personagem: "Dra. Fei-Fei Li", cor: "#9933ff",
-                texto: "Com muito esforço, inventei o 'ImageNet', um banco de imagens usado para treinar a visão das Inteligências Artificiais modernas.",
-                opcoes: [ { texto: "Vamos testar o que aprendi no Quiz!", proximoId: 34 } ]
-            },
-            {
-                id: 35, personagem: "Dra. Fei-Fei Li", cor: "#9933ff",
-                texto: "Cheguei nos EUA aos 16 anos e trabalhei duro em restaurantes e limpando casas para pagar meus estudos de física e computação.",
-                opcoes: [ { texto: "Vamos testar o que aprendi no Quiz!", proximoId: 34 } ]
-            },
-            // QUIZ FEI-FEI
-            {
-                id: 34, personagem: "Quiz: Dra. Fei-Fei", cor: "#9933ff",
-                texto: "Último quiz! O que é o ImageNet que eu inventei?",
-                opcoes: [
-                    { texto: "A) Um robô assistente para exercícios.", proximoId: 36 },
-                    { texto: "B) Um banco de fotos para ensinar IAs a enxergar.", proximoId: 37 }
-                ]
-            },
-            {
-                id: 36, personagem: "Quiz: Dra. Fei-Fei", cor: "#9933ff",
-                texto: "Quase! Pense sobre como ensinamos algo a identificar imagens.",
-                opcoes: [ { texto: "Tentar de novo", proximoId: 34 } ]
-            },
-            {
-                id: 37, personagem: "Quiz: Dra. Fei-Fei", cor: "#9933ff",
-                texto: "Perfeito! Você dominou o assunto.",
-                opcoes: [ { texto: "Voltar ao Laboratório Central", proximoId: 1 } ]
-            },
+            { id: 201, personagem: "Quiz 1/5: Cynthia (Fácil)", cor: "#ff9900", texto: "Qual franquia de filmes inspirou a Dra. Cynthia?", opcoes: [ { texto: "A) Matrix", proximoId: 202 }, { texto: "B) De Volta para o Futuro", proximoId: 202 }, { texto: "C) Star Wars", correta: true, proximoId: 202 }, { texto: "D) Wall-E", proximoId: 202 } ] },
+            { id: 202, personagem: "Quiz 2/5: Cynthia (Fácil)", cor: "#ff9900", texto: "Como se chamava o primeiro robô que ela criou capaz de expressar emoções?", opcoes: [ { texto: "A) Kismet", correta: true, proximoId: 203 }, { texto: "B) Jibo", proximoId: 203 }, { texto: "C) R2-D2", proximoId: 203 }, { texto: "D) Rover", proximoId: 203 } ] },
+            { id: 203, personagem: "Quiz 3/5: Cynthia (Intermediária)", cor: "#ff9900", texto: "Qual é o principal objetivo da 'Robótica Social'?", opcoes: [ { texto: "A) Trabalhar em fábricas perigosas", proximoId: 204 }, { texto: "B) Companhia e empatia", correta: true, proximoId: 204 }, { texto: "C) Vencer jogos de xadrez", proximoId: 204 }, { texto: "D) Explorar o fundo do mar", proximoId: 204 } ] },
+            { id: 204, personagem: "Quiz 4/5: Cynthia (Intermediária)", cor: "#ff9900", texto: "Qual robô ela criou para servir como um assistente familiar amigável?", opcoes: [ { texto: "A) Roomba", proximoId: 205 }, { texto: "B) Kismet", proximoId: 205 }, { texto: "C) Jibo", correta: true, proximoId: 205 }, { texto: "D) Alexa", proximoId: 205 } ] },
+            { id: 205, personagem: "Quiz 5/5: Cynthia (Difícil)", cor: "#ff9900", texto: "O que as pesquisas dela provaram sobre o comportamento humano?", opcoes: [ { texto: "A) Que temos pavor de inteligência artificial", proximoId: 206 }, { texto: "B) Que tratamos robôs expressivos como seres sociais", correta: true, proximoId: 206 }, { texto: "C) Que não queremos robôs em casa", proximoId: 206 }, { texto: "D) Que humanos não sentem empatia por máquinas", proximoId: 206 } ] },
+            { id: 206, personagem: "Resultado: Dra. Cynthia", cor: "#ff9900", isQuizEnd: true, opcoes: [{ texto: "Voltar ao Laboratório", proximoId: 1 }] },
 
-            // --- FINAL ---
-            {
-                id: 100, personagem: "Professora", cor: "#00e5ff",
-                texto: "Parabéns, equipe! Vocês reuniram as histórias e os conhecimentos técnicos dessas três cientistas brilhantes.\n\nA história de superação da Fei-Fei, a experiência da Ayanna na NASA e a criatividade da Cynthia mostram que as mulheres estão moldando o futuro da tecnologia. O projeto de vocês tirou nota 10 na Feira de Ciências!",
-                opcoes: [
-                    { texto: "Apresentar Novamente (Reiniciar)", proximoId: 1 }
-                ]
-            }
+            // --- FEI-FEI LI (INFO & QUIZ) ---
+            { id: 30, personagem: "Dra. Fei-Fei Li", cor: "#9933ff", texto: "Nasci na China e me mudei para os EUA aos 16 anos. Enquanto estudava física e computação, eu trabalhava duro limpando casas e no restaurante da minha família para pagar as contas. Minha paixão sempre foi a Visão Computacional, a tecnologia que ensina as IAs a enxergarem o mundo pelas câmeras.", opcoes: [{ texto: "Continuar a história...", proximoId: 31 }] },
+            { id: 31, personagem: "Dra. Fei-Fei Li", cor: "#9933ff", texto: "Eu sabia que a IA precisava de referências, então criei o 'ImageNet'. É um banco de dados gigante com cerca de 14 milhões de imagens organizadas! Isso revolucionou o mundo. Hoje, sou uma das maiores defensoras da 'IA Centrada no Humano', uma filosofia que diz que a inteligência artificial deve colaborar e melhorar a vida das pessoas, não substituí-las.", opcoes: [{ texto: "Estou pronto para o Quiz!", acao: "iniciarQuiz", proximoId: 301 }] },
+
+            { id: 301, personagem: "Quiz 1/5: Fei-Fei (Fácil)", cor: "#9933ff", texto: "O que a Dra. Fei-Fei fazia para ajudar a família ao chegar aos EUA?", opcoes: [ { texto: "A) Vendia softwares", proximoId: 302 }, { texto: "B) Limpava casas e trabalhava em restaurante", correta: true, proximoId: 302 }, { texto: "C) Consertava robôs", proximoId: 302 }, { texto: "D) Dava aulas de inglês", proximoId: 302 } ] },
+            { id: 302, personagem: "Quiz 2/5: Fei-Fei (Fácil)", cor: "#9933ff", texto: "Como se chama a tecnologia que ensina o computador a enxergar?", opcoes: [ { texto: "A) Tato Biônico", proximoId: 303 }, { texto: "B) Audição Cibernética", proximoId: 303 }, { texto: "C) Visão Computacional", correta: true, proximoId: 303 }, { texto: "D) Robótica Social", proximoId: 303 } ] },
+            { id: 303, personagem: "Quiz 3/5: Fei-Fei (Intermediária)", cor: "#9933ff", texto: "Qual é o nome do famoso banco de dados inventado por ela?", opcoes: [ { texto: "A) DataVision", proximoId: 304 }, { texto: "B) ImageNet", correta: true, proximoId: 304 }, { texto: "C) PhotoAI", proximoId: 304 }, { texto: "D) FaceBase", proximoId: 304 } ] },
+            { id: 304, personagem: "Quiz 4/5: Fei-Fei (Intermediária)", cor: "#9933ff", texto: "Quantas imagens, aproximadamente, o ImageNet possui para treinar IAs?", opcoes: [ { texto: "A) 14 Milhões", correta: true, proximoId: 305 }, { texto: "B) 500 Mil", proximoId: 305 }, { texto: "C) 1 Bilhão", proximoId: 305 }, { texto: "D) 14 Mil", proximoId: 305 } ] },
+            { id: 305, personagem: "Quiz 5/5: Fei-Fei (Difícil)", cor: "#9933ff", texto: "O que prega a filosofia de 'IA Centrada no Humano' que ela defende?", opcoes: [ { texto: "A) IA que possui forma e corpo de humano", proximoId: 306 }, { texto: "B) IA que deve substituir o trabalho humano", proximoId: 306 }, { texto: "C) IA que deve colaborar e melhorar a vida das pessoas", correta: true, proximoId: 306 }, { texto: "D) IA livre sem regras humanas", proximoId: 306 } ] },
+            { id: 306, personagem: "Resultado: Dra. Fei-Fei", cor: "#9933ff", isQuizEnd: true, opcoes: [{ texto: "Voltar ao Laboratório", proximoId: 1 }] }
         ];
 
         function iniciarProjeto() {
@@ -281,24 +105,47 @@
             mostrarDialogo(1);
         }
 
-        function mostrarDialogo(idDialogo) {
+        function mostrarDialogo(idDialogo, acao = null, correta = false) {
+            // Lógica invisível de pontuação
+            if (acao === "iniciarQuiz") scoreAtual = 0;
+            if (correta === true) scoreAtual++;
+
             const noAtual = historia.find(no => no.id === idDialogo);
             
             caixaUi.style.borderColor = noAtual.cor;
             nomePersonagem.style.color = noAtual.cor;
             nomePersonagem.innerText = noAtual.personagem;
-            textoDialogo.innerText = noAtual.texto;
+            
+            // Intercepta a renderização se for a tela de resultado
+            if (noAtual.isQuizEnd) {
+                let porcentagem = (scoreAtual / 5) * 100;
+                let aprovado = porcentagem > 60; // Mais de 60% aprova (60% não aprova, precisa de 80 ou 100)
+                
+                let cssClass = aprovado ? "aprovado" : "reprovado";
+                let status = aprovado ? "APROVADO!" : "REPROVADO!";
+                let msgExtra = aprovado ? "Parabéns! Você dominou a pesquisa." : "Você precisa revisar a história e tentar de novo.";
+
+                textoDialogo.innerHTML = `
+                    <div class="resultado-texto">
+                        Você acertou ${scoreAtual} de 5 questões!<br>
+                        Desempenho: ${porcentagem}%<br><br>
+                        <span class="${cssClass}">STATUS: ${status}</span>
+                    </div>
+                    <p style="text-align: center;">${msgExtra}</p>
+                `;
+            } else {
+                textoDialogo.innerText = noAtual.texto;
+            }
             
             opcoesContainer.innerHTML = '';
             
             noAtual.opcoes.forEach(opcao => {
                 const botao = document.createElement('button');
                 botao.innerText = opcao.texto;
-                
                 botao.addEventListener('mouseover', () => botao.style.borderColor = noAtual.cor);
                 botao.addEventListener('mouseout', () => botao.style.borderColor = '#4d4d57');
-
-                botao.onclick = () => mostrarDialogo(opcao.proximoId);
+                
+                botao.onclick = () => mostrarDialogo(opcao.proximoId, opcao.acao, opcao.correta);
                 opcoesContainer.appendChild(botao);
             });
         }
