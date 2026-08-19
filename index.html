@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ciência Delas - Missão Robótica</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body {
+            background-color: #121214; color: #fff;
+            display: flex; justify-content: center; align-items: center;
+            min-height: 100vh; padding: 20px;
+        }
+        #app {
+            width: 100%; max-width: 700px;
+            background-color: #202024; border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0,229,255,0.1);
+            overflow: hidden; padding: 30px; text-align: center;
+            border: 2px solid #323238;
+        }
+        .tela { display: none; animation: fadeIn 0.5s ease-in; }
+        .tela.ativa { display: block; }
+        
+        /* Tela Inicial */
+        .cyber-titulo { color: #00e5ff; margin-bottom: 10px; font-size: 2.5rem; text-shadow: 0 0 10px rgba(0,229,255,0.4); }
+        .sub-titulo { color: #a8a8b3; margin-bottom: 30px; font-size: 1.1rem; }
+        
+        /* Tela de Diálogos */
+        .caixa-dialogo {
+            background-color: #18181b; padding: 25px;
+            border-radius: 8px; border: 2px solid #00e5ff;
+            transition: border-color 0.3s;
+        }
+        #nome-personagem {
+            font-weight: bold; font-size: 1.2rem;
+            margin-bottom: 15px; color: #00e5ff; text-align: left;
+        }
+        #texto-dialogo {
+            font-size: 1.1rem; line-height: 1.6;
+            margin-bottom: 30px; text-align: left; color: #e1e1e6;
+        }
+        #opcoes-container { display: flex; flex-direction: column; gap: 12px; }
+        
+        /* Botões */
+        button {
+            background-color: #323238; color: white;
+            border: 1px solid #4d4d57; padding: 15px 20px;
+            border-radius: 6px; font-size: 1rem;
+            cursor: pointer; transition: all 0.2s;
+            text-align: left;
+        }
+        button:hover { background-color: #4d4d57; border-color: #00e5ff; transform: translateX(5px); }
+        .btn-principal {
+            background-color: #00e5ff; color: #121214; font-weight: bold;
+            border: none; text-align: center; font-size: 1.2rem;
+        }
+        .btn-principal:hover { background-color: #00b3cc; transform: scale(1.02); }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body>
+
+    <div id="app">
+        <!-- Tela Inicial -->
+        <div id="tela-inicial" class="tela ativa">
+            <h1 class="cyber-titulo">Projeto Ciência Delas</h1>
+            <p class="sub-titulo">Conheça as mulheres que revolucionaram a Robótica e a Inteligência Artificial!</p>
+            <button class="btn-principal" onclick="iniciarProjeto()">Começar a Pesquisa</button>
+        </div>
+
+        <!-- Tela de Diálogos -->
+        <div id="tela-dialogo" class="tela">
+            <div class="caixa-dialogo" id="caixa-ui">
+                <div id="nome-personagem">Sistema</div>
+                <p id="texto-dialogo">Carregando dados...</p>
+                <div id="opcoes-container"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const telaInicial = document.getElementById('tela-inicial');
+        const telaDialogo = document.getElementById('tela-dialogo');
+        const textoDialogo = document.getElementById('texto-dialogo');
+        const nomePersonagem = document.getElementById('nome-personagem');
+        const opcoesContainer = document.getElementById('opcoes-container');
+        const caixaUi = document.getElementById('caixa-ui');
+
+        // Estrutura de dados com Histórias e Tecnologias
+        const historia = [
+            {
+                id: 1,
+                personagem: "Laboratório Central",
+                cor: "#00e5ff",
+                texto: "Para montar o projeto de ciências, precisamos entrevistar três grandes cientistas. Com quem você quer conversar primeiro?",
+                opcoes: [
+                    { texto: "Dra. Ayanna Howard (Robótica Assistiva)", proximoId: 10 },
+                    { texto: "Dra. Cynthia Breazeal (Robótica Social)", proximoId: 20 },
+                    { texto: "Dra. Fei-Fei Li (Visão Computacional e IA)", proximoId: 30 },
+                    { texto: "Finalizar o Projeto e Entregar!", proximoId: 100 }
+                ]
+            },
+
+            // --- NÓS DA AYANNA HOWARD ---
+            {
+                id: 10,
+                personagem: "Dra. Ayanna Howard",
+                cor: "#e02041",
+                texto: "Olá! Sou a Ayanna. É um prazer ajudar no trabalho de vocês! O que gostariam de saber?",
+                opcoes: [
+                    { texto: "Me conte sobre a sua história. Como você começou?", proximoId: 11 },
+                    { texto: "Como funcionam os robôs que você cria?", proximoId: 12 },
+                    { texto: "Voltar para o Laboratório Central", proximoId: 1 }
+                ]
+            },
+            {
+                id: 11,
+                personagem: "Dra. Ayanna Howard",
+                cor: "#e02041",
+                texto: "Quando eu era criança, meu sonho era criar robôs biônicos! Estudei muito engenharia e acabei indo trabalhar na NASA. Lá, eu ajudei a criar os 'Rovers', que são aqueles robôs exploradores que foram enviados para o planeta Marte! Depois de um tempo, decidi usar tudo o que aprendi no espaço para ajudar pessoas aqui na Terra.",
+                opcoes: [
+                    { texto: "Que incrível! E como são os robôs que ajudam pessoas?", proximoId: 12 },
+                    { texto: "Voltar para o Laboratório Central", proximoId: 1 }
+                ]
+            },
+            {
+                id: 12,
+                personagem: "Dra. Ayanna Howard",
+                cor: "#e02041",
+                texto: "Eu inventei robôs assistivos. Eles usam inteligência artificial para interagir e brincar com crianças que têm necessidades especiais, como paralisia cerebral. O robô guia a criança durante os exercícios médicos em casa, transformando uma fisioterapia que seria chata em uma grande brincadeira!",
+                opcoes: [
+                    { texto: "Muito legal! Quero saber também da sua história.", proximoId: 11 },
+                    { texto: "Entendi! Vou entrevistar as outras cientistas agora.", proximoId: 1 }
+                ]
+            },
+
+            // --- NÓS DA CYNTHIA BREAZEAL ---
+            {
+                id: 20,
+                personagem: "Dra. Cynthia Breazeal",
+                cor: "#ff9900",
+                texto: "Oi, meninas! Sou a Cynthia. Prontas para falar sobre robôs amigáveis?",
+                opcoes: [
+                    { texto: "Como foi o começo da sua carreira?", proximoId: 21 },
+                    { texto: "O que é essa 'Robótica Social' que você estuda?", proximoId: 22 },
+                    { texto: "Voltar para o Laboratório Central", proximoId: 1 }
+                ]
+            },
+            {
+                id: 21,
+                personagem: "Dra. Cynthia Breazeal",
+                cor: "#ff9900",
+                texto: "Tudo começou quando eu era pequena e assisti ao filme Star Wars. Eu via robôs como o R2-D2 e percebia que eles não eram apenas máquinas frias, eles tinham personalidade! Fui estudar no famoso laboratório do MIT e criei o 'Kismet', um dos primeiros robôs do mundo capaz de fazer expressões faciais (como sorrir ou ficar triste) e responder às emoções humanas.",
+                opcoes: [
+                    { texto: "E como essa ideia evoluiu para a Robótica Social?", proximoId: 22 },
+                    { texto: "Voltar para o Laboratório Central", proximoId: 1 }
+                ]
+            },
+            {
+                id: 22,
+                personagem: "Dra. Cynthia Breazeal",
+                cor: "#ff9900",
+                texto: "A Robótica Social serve para criar robôs que convivam conosco como companheiros. Eles aprendem a sorrir quando você está feliz e a ser gentis. A ideia não é substituir os humanos, mas construir máquinas que nos entendam e nos ajudem no dia a dia, na educação das escolas e até na companhia para idosos.",
+                opcoes: [
+                    { texto: "Me conte mais sobre a sua história e o robô Kismet.", proximoId: 21 },
+                    { texto: "Anotado! Vou falar com as outras cientistas.", proximoId: 1 }
+                ]
+            },
+
+            // --- NÓS DA FEI-FEI LI ---
+            {
+                id: 30,
+                personagem: "Dra. Fei-Fei Li",
+                cor: "#9933ff",
+                texto: "Bem-vindas! Sou a Fei-Fei Li. Acredito que a Inteligência Artificial é uma ferramenta poderosa para mudar o mundo para melhor.",
+                opcoes: [
+                    { texto: "Qual é a sua história de vida?", proximoId: 31 },
+                    { texto: "Como você ensinou os computadores a enxergarem?", proximoId: 32 },
+                    { texto: "Voltar para o Laboratório Central", proximoId: 1 }
+                ]
+            },
+            {
+                id: 31,
+                personagem: "Dra. Fei-Fei Li",
+                cor: "#9933ff",
+                texto: "Minha jornada teve muitos desafios. Eu nasci na China e me mudei para os Estados Unidos aos 16 anos, sem falar inglês. Enquanto estudava física e computação, eu trabalhava limpando casas e atendendo no restaurante da minha família para ajudar nas contas. Mas eu nunca desisti dos meus estudos, e hoje sou uma das líderes mundiais em IA!",
+                opcoes: [
+                    { texto: "Que história inspiradora! E qual foi a sua grande invenção?", proximoId: 32 },
+                    { texto: "Voltar para o Laboratório Central", proximoId: 1 }
+                ]
+            },
+            {
+                id: 32,
+                personagem: "Dra. Fei-Fei Li",
+                cor: "#9933ff",
+                texto: "Eu percebi que, para um robô ou computador ser inteligente, ele precisava entender o que estava vendo pela câmera. Então criei o 'ImageNet', um banco de dados gigantesco com milhões de fotos. Isso serviu para treinar a Inteligência Artificial a reconhecer objetos (como diferenciar um gato de um cachorro nas fotos), revolucionando toda a tecnologia moderna!",
+                opcoes: [
+                    { texto: "Como foi sua trajetória de vida até chegar aí?", proximoId: 31 },
+                    { texto: "Incrível! Vou organizar minhas anotações.", proximoId: 1 }
+                ]
+            },
+
+            // --- FINAL ---
+            {
+                id: 100,
+                personagem: "Professora",
+                cor: "#00e5ff",
+                texto: "Parabéns, equipe! Vocês reuniram as histórias de vida maravilhosas e os conhecimentos técnicos dessas três cientistas brilhantes.\n\nA história de superação da Fei-Fei, a experiência da Ayanna na NASA e a criatividade da Cynthia mostram que as mulheres estão moldando o futuro da tecnologia. O projeto de vocês tirou nota 10 na Feira de Ciências!",
+                opcoes: [
+                    { texto: "Apresentar Novamente (Reiniciar)", proximoId: 1 }
+                ]
+            }
+        ];
+
+        function iniciarProjeto() {
+            telaInicial.classList.remove('ativa');
+            telaDialogo.classList.add('ativa');
+            mostrarDialogo(1);
+        }
+
+        function mostrarDialogo(idDialogo) {
+            const noAtual = historia.find(no => no.id === idDialogo);
+            
+            // Atualiza cores dinamicamente dependendo de quem fala
+            caixaUi.style.borderColor = noAtual.cor;
+            nomePersonagem.style.color = noAtual.cor;
+            nomePersonagem.innerText = noAtual.personagem;
+            textoDialogo.innerText = noAtual.texto;
+            
+            opcoesContainer.innerHTML = '';
+            
+            noAtual.opcoes.forEach(opcao => {
+                const botao = document.createElement('button');
+                botao.innerText = opcao.texto;
+                
+                // Hover dinâmico (muda a cor da borda ao passar o mouse)
+                botao.addEventListener('mouseover', () => botao.style.borderColor = noAtual.cor);
+                botao.addEventListener('mouseout', () => botao.style.borderColor = '#4d4d57');
+
+                botao.onclick = () => mostrarDialogo(opcao.proximoId);
+                opcoesContainer.appendChild(botao);
+            });
+        }
+    </script>
+</body>
+</html>
